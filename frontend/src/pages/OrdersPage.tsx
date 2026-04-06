@@ -30,7 +30,7 @@ export function OrdersPage() {
   if (loading) return <p>Loading orders...</p>;
 
   return (
-    <section>
+    <section className="page-panel">
       <h2>Order History</h2>
       {error && <p className="error-text">{error}</p>}
 
@@ -45,11 +45,13 @@ export function OrdersPage() {
                 <strong>${order.total.toFixed(2)}</strong>
               </div>
               <p className="muted">{new Date(order.createdAt).toLocaleString()}</p>
-              <ul>
+              <ul className="order-items">
                 {order.items.map((item) => (
                   <li key={item.id}>
-                    {item.foodName} - {item.category} - Qty {item.quantity} - $
-                    {item.priceAtPurchase.toFixed(2)} each
+                    <span>{item.foodName}</span>
+                    <span className="pill">{item.category}</span>
+                    <span>Qty {item.quantity}</span>
+                    <span>${item.priceAtPurchase.toFixed(2)} each</span>
                   </li>
                 ))}
               </ul>

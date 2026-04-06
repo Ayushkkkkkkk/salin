@@ -3,6 +3,16 @@ import { addToCart, getCategories, getMenu, getRecommendations } from "../api";
 import { useAuth } from "../context/AuthContext";
 import type { FoodItem } from "../types";
 
+function getFoodVisual(category: string) {
+  const normalized = category.toLowerCase();
+  if (normalized.includes("pizza")) return "🍕";
+  if (normalized.includes("burger")) return "🍔";
+  if (normalized.includes("pasta")) return "🍝";
+  if (normalized.includes("salad")) return "🥗";
+  if (normalized.includes("dessert")) return "🍰";
+  return "🍽️";
+}
+
 export function MenuPage() {
   const { token } = useAuth();
   const [foodItems, setFoodItems] = useState<FoodItem[]>([]);
@@ -56,9 +66,9 @@ export function MenuPage() {
   if (loading) return <p>Loading menu...</p>;
 
   return (
-    <section>
+    <section className="page-panel">
       <div className="section-header">
-        <h2>Menu</h2>
+        <h2>Explore Menu</h2>
         <select value={selectedCategory} onChange={(e) => handleCategoryChange(e.target.value)}>
           <option value="">All Categories</option>
           {categories.map((category) => (
@@ -73,15 +83,14 @@ export function MenuPage() {
 
       <div className="grid">
         {foodItems.map((item) => (
-          <article key={item.id} className="card">
+          <article key={item.id} className="card food-card">
+            <div className="food-visual">
+              <span>{getFoodVisual(item.category)}</span>
+              <small>{item.category}</small>
+            </div>
             <h3>{item.name}</h3>
             <p className="muted">{item.description}</p>
-            <p>
-              <strong>Category:</strong> {item.category}
-            </p>
-            <p>
-              <strong>Price:</strong> ${item.price.toFixed(2)}
-            </p>
+            <p className="price-tag">${item.price.toFixed(2)}</p>
             <button className="button" onClick={() => handleAddToCart(item.id)}>
               Add to cart
             </button>

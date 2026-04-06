@@ -73,8 +73,8 @@ export function CartPage() {
   if (loading) return <p>Loading cart...</p>;
 
   return (
-    <section>
-      <h2>Cart</h2>
+    <section className="page-panel">
+      <h2>Your Cart</h2>
       {error && <p className="error-text">{error}</p>}
 
       {items.length === 0 ? (
@@ -120,7 +120,7 @@ export function CartPage() {
         </div>
       )}
 
-      <div className="cart-footer">
+      <div className="cart-footer card">
         <h3>Total: ${total.toFixed(2)}</h3>
         <button className="button" disabled={items.length === 0} onClick={handlePlaceOrder}>
           Place Order

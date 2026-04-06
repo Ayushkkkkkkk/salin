@@ -2,9 +2,9 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const navItems = [
-  { to: "/menu", label: "Menu" },
-  { to: "/cart", label: "Cart" },
-  { to: "/orders", label: "Orders" }
+  { to: "/menu", label: "Menu", icon: "🍽️" },
+  { to: "/cart", label: "Cart", icon: "🛒" },
+  { to: "/orders", label: "Orders", icon: "🧾" }
 ];
 
 export function Layout() {
@@ -13,10 +13,13 @@ export function Layout() {
 
   return (
     <div className="app-shell">
+      <div className="bg-orb orb-1" />
+      <div className="bg-orb orb-2" />
       <header className="top-bar">
-        <div>
+        <div className="title-wrap">
+          <span className="kicker">Food Hub</span>
           <h1>Simple Food Ordering and Recommendation System</h1>
-          <p className="muted">Welcome, {user?.name}</p>
+          <p className="muted">Welcome back, {user?.name}. Ready for your next meal?</p>
         </div>
         <button className="button secondary" onClick={logout}>
           Logout
@@ -30,6 +33,7 @@ export function Layout() {
             to={item.to}
             className={location.pathname === item.to ? "nav-link active" : "nav-link"}
           >
+            <span>{item.icon}</span>
             {item.label}
           </Link>
         ))}
