@@ -14,6 +14,7 @@ Full-stack web application with:
 - Place orders
 - View order history
 - Get simple food recommendations based on order history
+- Admin panel for managing food items and viewing platform data
 
 ## Project Structure
 
@@ -69,7 +70,8 @@ Frontend URL (default): `http://localhost:5173`
 
 ### Auth
 - `POST /api/auth/register`
-- `POST /api/auth/login`
+- `POST /api/auth/user/login`
+- `POST /api/auth/admin/login`
 
 ### Menu
 - `GET /api/menu`
@@ -87,6 +89,15 @@ Frontend URL (default): `http://localhost:5173`
 - `GET /api/orders/history`
 - `GET /api/orders/recommendations`
 
+### Admin (JWT + ADMIN role required)
+- `GET /api/admin/dashboard`
+- `GET /api/admin/foods`
+- `POST /api/admin/foods`
+- `PATCH /api/admin/foods/:id`
+- `DELETE /api/admin/foods/:id`
+- `GET /api/admin/orders`
+- `GET /api/admin/users`
+
 ## Data Models
 
 Prisma models map directly to required tables:
@@ -97,4 +108,17 @@ Prisma models map directly to required tables:
 - `order_items`
 
 Defined in `backend/prisma/schema.prisma`.
+
+## Admin Access
+
+Seed creates a default admin:
+- email: `admin@foodhub.com`
+- password: `admin123`
+
+Login using this account at `/login/admin` to open `/admin` in the frontend.
+
+## Separate Login Flows
+
+- User login/register: `/login/user`
+- Admin login: `/login/admin`
 # salin

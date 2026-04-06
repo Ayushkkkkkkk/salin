@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -48,11 +49,23 @@ const foodItems = [
 ];
 
 async function main() {
+  const adminPassword = await bcrypt.hash("admin123", 10);
+  await prisma.user.upsert({
+    where: { email: "admin@foodhub.com" },
+    update: {},
+    create: {
+      name: "Admin",
+      email: "admin@foodhub.com",
+      password: adminPassword,
+      role: "ADMIN"
+    }
+  });
+
   await prisma.foodItem.createMany({
     data: foodItems,
     skipDuplicates: true
   });
-  console.log("Seeded food items.");
+  console.log("Seeded admin + food items.");
 }
 
 main()

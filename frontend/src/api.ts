@@ -1,4 +1,4 @@
-import type { CartResponse, FoodItem, Order, User } from "./types";
+import type { AdminDashboard, AdminOrder, AdminUser, CartResponse, FoodItem, Order, User } from "./types";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
 
@@ -34,11 +34,18 @@ export async function register(payload: {
   return request("/auth/register", { method: "POST", body: payload });
 }
 
-export async function login(payload: {
+export async function userLogin(payload: {
   email: string;
   password: string;
 }): Promise<{ token: string; user: User }> {
-  return request("/auth/login", { method: "POST", body: payload });
+  return request("/auth/user/login", { method: "POST", body: payload });
+}
+
+export async function adminLogin(payload: {
+  email: string;
+  password: string;
+}): Promise<{ token: string; user: User }> {
+  return request("/auth/admin/login", { method: "POST", body: payload });
 }
 
 export async function getMenu(category?: string): Promise<FoodItem[]> {
@@ -84,4 +91,39 @@ export async function getOrderHistory(token: string): Promise<Order[]> {
 
 export async function getRecommendations(token: string): Promise<FoodItem[]> {
   return request("/orders/recommendations", { token });
+}
+
+export async function getAdminDashboard(token: string): Promise<AdminDashboard> {
+  return request("/admin/dashboard", { token });
+}
+
+export async function getAdminFoods(token: string): Promise<FoodItem[]> {
+  return request("/admin/foods", { token });
+}
+
+export async function createAdminFood(
+  token: string,
+  payload: { name: string; description: string; category: string; price: number; isAvailable: boolean }
+): Promise<FoodItem> {
+  return request("/admin/foods", { method: "POST", token, body: payload });
+}
+
+export async function updateAdminFood(
+  token: string,
+  id: number,
+  payload: Partial<{ name: string; description: string; category: string; price: number; isAvailable: boolean }>
+): Promise<FoodItem> {
+  return request(`/admin/foods/${id}`, { method: "PATCH", token, body: payload });
+}
+
+export async function deleteAdminFood(token: string, id: number): Promise<{ message: string }> {
+  return request(`/admin/foods/${id}`, { method: "DELETE", token });
+}
+
+export async function getAdminOrders(token: string): Promise<AdminOrder[]> {
+  return request("/admin/orders", { token });
+}
+
+export async function getAdminUsers(token: string): Promise<AdminUser[]> {
+  return request("/admin/users", { token });
 }

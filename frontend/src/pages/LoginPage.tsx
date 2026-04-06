@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { login, register } from "../api";
+import { Link, useNavigate } from "react-router-dom";
+import { register, userLogin } from "../api";
 import { useAuth } from "../context/AuthContext";
 
 export function LoginPage() {
@@ -21,7 +21,7 @@ export function LoginPage() {
     try {
       const response = isRegisterMode
         ? await register({ name, email, password })
-        : await login({ email, password });
+        : await userLogin({ email, password });
 
       setAuth(response.token, response.user);
       navigate("/menu");
@@ -49,7 +49,7 @@ export function LoginPage() {
         </section>
 
         <form className="card form-card" onSubmit={handleSubmit}>
-          <h2>{isRegisterMode ? "Create Account" : "Login"}</h2>
+          <h2>{isRegisterMode ? "Create User Account" : "User Login"}</h2>
           <p className="muted">Start ordering your favorite food quickly.</p>
 
           {isRegisterMode && (
@@ -92,6 +92,10 @@ export function LoginPage() {
           >
             {isRegisterMode ? "Already have an account? Login" : "New user? Register"}
           </button>
+
+          <Link className="auth-switch" to="/login/admin">
+            Login as admin
+          </Link>
         </form>
       </div>
     </div>

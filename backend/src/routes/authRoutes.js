@@ -7,6 +7,17 @@ import { requireString } from "../utils/validators.js";
 
 const router = express.Router();
 
+function buildAuthResponse(user) {
+  const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET, {
+    expiresIn: "1d"
+  });
+
+  return {
+    token,
+    user: { id: user.id, name: user.name, email: user.email, role: user.role }
+  };
+}
+
 router.post("/register", async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
@@ -31,18 +42,68 @@ router.post("/register", async (req, res, next) => {
       data: {
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        password: hashedPassword
+        password: hashedPassword,
+        role: "USER"
       }
     });
 
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
-      expiresIn: "1d"
+    res.status(201).json(buildAuthResponse(user));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/user/login", async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    requireString(email, "email");
+    requireString(password, "password");
+
+    const user = await prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() }
     });
 
-    res.status(201).json({
-      token,
-      user: { id: user.id, name: user.name, email: user.email }
+    if (!user) {
+      throw new ApiError(401, "Invalid email or password");
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw new ApiError(401, "Invalid email or password");
+    }
+    if (user.role !== "USER") {
+      throw new ApiError(403, "Please use admin login for this account");
+    }
+
+    res.json(buildAuthResponse(user));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/admin/login", async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    requireString(email, "email");
+    requireString(password, "password");
+
+    const user = await prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() }
     });
+
+    if (!user) {
+      throw new ApiError(401, "Invalid email or password");
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw new ApiError(401, "Invalid email or password");
+    }
+    if (user.role !== "ADMIN") {
+      throw new ApiError(403, "Admin account required");
+    }
+
+    res.json(buildAuthResponse(user));
   } catch (error) {
     next(error);
   }
@@ -67,14 +128,7 @@ router.post("/login", async (req, res, next) => {
       throw new ApiError(401, "Invalid email or password");
     }
 
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
-      expiresIn: "1d"
-    });
-
-    res.json({
-      token,
-      user: { id: user.id, name: user.name, email: user.email }
-    });
+    res.json(buildAuthResponse(user));
   } catch (error) {
     next(error);
   }

@@ -2,6 +2,7 @@ export type User = {
   id: number;
   name: string;
   email: string;
+  role: "USER" | "ADMIN";
 };
 
 export type FoodItem = {
@@ -38,4 +39,30 @@ export type Order = {
   total: number;
   createdAt: string;
   items: OrderItem[];
+};
+
+export type AdminDashboard = {
+  stats: {
+    users: number;
+    foods: number;
+    orders: number;
+    revenue: number;
+  };
+  recentOrders: Array<
+    Order & {
+      user: { id: number; name: string; email: string };
+    }
+  >;
+};
+
+export type AdminOrder = Order & {
+  user: { id: number; name: string; email: string };
+};
+
+export type AdminUser = {
+  id: number;
+  name: string;
+  email: string;
+  role: "USER" | "ADMIN";
+  createdAt: string;
 };

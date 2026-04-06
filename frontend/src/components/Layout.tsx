@@ -1,7 +1,7 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const navItems = [
+const baseNavItems = [
   { to: "/menu", label: "Menu", icon: "🍽️" },
   { to: "/cart", label: "Cart", icon: "🛒" },
   { to: "/orders", label: "Orders", icon: "🧾" }
@@ -10,6 +10,10 @@ const navItems = [
 export function Layout() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navItems =
+    user?.role === "ADMIN"
+      ? [...baseNavItems, { to: "/admin", label: "Admin", icon: "🛠️" }]
+      : baseNavItems;
 
   return (
     <div className="app-shell">
